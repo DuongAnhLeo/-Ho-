@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Đồ Án WebGL - Ngôi Nhà Hoàn Thiện</title>
+</head>
+<body onload="main()">
+    <canvas id="webgl" width="1000" height="600">
+        Trình duyệt không hỗ trợ Canvas.
+    </canvas>
+    
+    <div style="font-family: sans-serif; margin-top: 10px; background: #eee; padding: 10px;">
+        <h3>HƯỚNG DẪN SỬ DỤNG:</h3>
+        <ul>
+            <li><b>Mũi tên (Lên/Xuống/Trái/Phải):</b> Di chuyển Camera đi dạo.</li>
+            <li><b>Phím 'O':</b> Đóng / Mở cửa chính (Hoạt cảnh).</li>
+            <li><b>Phím 'L':</b> Bật / Tắt chế độ Ban Đêm (Thay đổi ánh sáng).</li>
+            <li><b>Phím 'F':</b> Bật / Tắt Sương mù.</li>
+        </ul>
+        <div id="status">Trạng thái: Đang tải...</div>
+    </div>
+
+    <script src="lib/webgl-utils.js"></script>
+    <script src="lib/webgl-debug.js"></script>
+    <script src="lib/cuon-utils.js"></script>
+    <script src="lib/cuon-matrix.js"></script>
+    
+    <script src="House_Final.js"></script>
+</body>
+</html>
