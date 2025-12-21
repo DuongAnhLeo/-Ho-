@@ -67,6 +67,10 @@ var g_eyeX = 10.0;
 var g_eyeY = 7.0;
 var g_eyeZ = 15.0;
 
+var g_doorOpen = false;   // cửa đóng / mở
+var g_isNight = false;   // ngày / đêm
+var g_doorAngle = 0;     // góc quay cửa
+
 
 function main() {
   var canvas = document.getElementById("webgl");
@@ -140,6 +144,13 @@ function handleKeyDown(ev) {
     case 40:
       g_eyeZ += step;
       break; // Down
+    case 79: // O → Open / Close door
+      g_doorOpen = !g_doorOpen;
+      break;
+
+    case 76: // L → Light (Day / Night)
+      g_isNight = !g_isNight;
+      break;
     case 70:
       g_fogEnabled = !g_fogEnabled;
       break; // 'F'
@@ -257,18 +268,29 @@ drawObject(
     viewProjMatrix
   );
 
+  if (g_doorOpen && g_doorAngle < 90) g_doorAngle += 2;
+  if (!g_doorOpen && g_doorAngle > 0) g_doorAngle -= 2;
+
   // --- CỬA SỔ & CỬA ĐI (Giả lập bằng các khối dẹt) ---
 
   // Cửa chính (Trên khối phụ, mặt trước)
-  modelMatrix.setTranslate(1.0, 0.5, 3.51); // Mặt tiền khối phụ
+  modelMatrix.setIdentity();
+  modelMatrix.setTranslate(1.0, 0.5, 3.51);
+
+  // bản lề cửa
+  modelMatrix.translate(-0.25, 0, 0);
+  modelMatrix.rotate(-g_doorAngle, 0, 1, 0);
+  modelMatrix.translate(0.25, 0, 0);
+
   modelMatrix.scale(0.5, 0.8, 0.05);
+
   drawObject(
     g_buffers.cube,
     null,
     [0.4, 0.2, 0.1, 1.0],
     modelMatrix,
     viewProjMatrix
-  ); // Cửa gỗ
+  );
 
   // Cửa sổ lớn (Trên khối chính, mặt trước)
   modelMatrix.setTranslate(-1.5, 0.8, 0.51); // Mặt tiền khối chính
@@ -283,13 +305,26 @@ drawObject(
 }
 
 function setupEnvironment() {
-  // Ánh sáng ban ngày sáng sủa
-  var lightDir = new Vector3([0.5, 3.0, 4.0]);
-  lightDir.normalize();
-  gl.uniform3fv(program.u_LightDirection, lightDir.elements);
-  gl.uniform3f(program.u_LightColor, 1.0, 1.0, 1.0);
-  gl.uniform3f(program.u_AmbientLight, 0.3, 0.3, 0.3);
+  if (g_isNight) {
+    gl.clearColor(0.05, 0.05, 0.1, 1.0);
 
+    gl.uniform3f(program.u_LightColor, 0.3, 0.3, 0.4);
+    gl.uniform3f(program.u_AmbientLight, 0.15, 0.15, 0.2);
+
+    var lightDir = new Vector3([0.2, 1.0, 0.5]);
+    lightDir.normalize();
+    gl.uniform3fv(program.u_LightDirection, lightDir.elements);
+
+  } else {
+    gl.clearColor(0.6, 0.8, 0.9, 1.0);
+
+    gl.uniform3f(program.u_LightColor, 1.0, 1.0, 1.0);
+    gl.uniform3f(program.u_AmbientLight, 0.3, 0.3, 0.3);
+
+    var lightDir = new Vector3([0.5, 3.0, 4.0]);
+    lightDir.normalize();
+    gl.uniform3fv(program.u_LightDirection, lightDir.elements);
+  }
 
   if (g_fogEnabled) {
     gl.uniform3f(program.u_FogColor, 0.6, 0.8, 0.9);
@@ -298,6 +333,7 @@ function setupEnvironment() {
     gl.uniform2f(program.u_FogDist, 10000.0, 10001.0);
   }
 }
+
 
 // --- CÁC HÀM TẠO BUFFER MỚI ---
 
