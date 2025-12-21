@@ -189,7 +189,7 @@ drawObject(
 
 
 
-  // --- PHẦN NHÀ CHÍNH (Main Block) ---
+  // --- PHẦN NHÀ PHỤ (Main Block) ---
   // Khối dài nằm ngang
   modelMatrix.setTranslate(-1.0, 1.0, -1.0); // Dịch lùi lại và sang trái một chút
   modelMatrix.scale(3.5, 1.2, 1.5); // Dài 6, Cao 2.4, Rộng 3
@@ -201,7 +201,7 @@ drawObject(
     viewProjMatrix
   );
 
-  // MÁI NHÀ CHÍNH
+  // MÁI NHÀ PHỤ
 
   modelMatrix.setIdentity();
   modelMatrix.setTranslate(-1.0, 3.2, -1.0);
@@ -219,7 +219,7 @@ drawObject(
 
 
 
-  // --- PHẦN NHÀ PHỤ (Extension Block - Tạo hình chữ L) ---
+  // --- PHẦN NHÀ CHÍNH (Extension Block - Tạo hình chữ L) ---
   // Khối ngắn nhô ra phía trước (vuông góc với khối chính)
   modelMatrix.setTranslate(1.0, 1.0, 1.5); // Dịch sang phải và ra trước
   modelMatrix.scale(1.5, 1.2, 2.0); // Rộng 3, Cao 2.4, Dài 4
@@ -231,7 +231,7 @@ drawObject(
     viewProjMatrix
   );
 
-  /// === MÁI NHÀ PHỤ  ===
+  /// === MÁI NHÀ CHÍNH  ===
   modelMatrix.setIdentity();
 
   modelMatrix.setTranslate(1.0, 3.5, 1.5);
@@ -256,7 +256,7 @@ drawObject(
 
 
   // --- ỐNG KHÓI (Chimney) ---
-  // Gắn trên mái chính
+  // Gắn trên mái phụ
   modelMatrix.setTranslate(-2.0, 2.9, -1.0);
 
   modelMatrix.scale(0.3, 1.2, 0.3);
