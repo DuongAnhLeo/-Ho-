@@ -1,6 +1,6 @@
 // House_L_Shape.js - Phiên bản Nhà Chữ L (L-Shaped House)
 
-// --- SHADERS (Giữ nguyên vì đã chuẩn) ---
+// --- SHADERS  ---
 var VSHADER_SOURCE =
   "attribute vec4 a_Position;\n" +
   "attribute vec2 a_TexCoord;\n" +
@@ -50,16 +50,23 @@ var FSHADER_SOURCE =
   "  gl_FragColor = vec4(color, finalColor.a);\n" +
   "}\n";
 
+
+var g_roofAngle = 0;      // góc quay mái
+var g_dragging = false;  // đang kéo chuột hay không
+var g_lastX = 0;         // vị trí chuột trước đó
+
+
 // --- BIẾN TOÀN CỤC ---
 var gl, program;
 var g_buffers = {};
 var g_textures = {};
 var g_fogEnabled = true;
 
-// Camera: Đặt vị trí sao cho nhìn thấy rõ góc chữ L
-var g_eyeX = 8.0,
-  g_eyeY = 6.0,
-  g_eyeZ = 12.0;
+// Camera
+var g_eyeX = 10.0;
+var g_eyeY = 7.0;
+var g_eyeZ = 15.0;
+
 
 function main() {
   var canvas = document.getElementById("webgl");
@@ -85,6 +92,9 @@ function main() {
   initTextures(gl);
 
   gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
   gl.clearColor(0.6, 0.8, 0.9, 1.0); // Bầu trời sáng
 
   window.addEventListener("keydown", function (ev) {
@@ -96,6 +106,23 @@ function main() {
     requestAnimationFrame(tick);
   };
   tick();
+
+  canvas.onmousedown = function (ev) {
+  g_dragging = true;
+  g_lastX = ev.clientX;
+};
+
+canvas.onmouseup = function () {
+  g_dragging = false;
+};
+
+canvas.onmousemove = function (ev) {
+  if (!g_dragging) return;
+  var dx = ev.clientX - g_lastX;
+  g_roofAngle += dx * 0.5; // tốc độ quay
+  g_lastX = ev.clientX;
+};
+
 }
 
 function handleKeyDown(ev) {
@@ -131,22 +158,30 @@ function drawScene(canvas) {
 
   var modelMatrix = new Matrix4();
 
-  // 1. NỀN MÓNG (Foundation) - Màu xám xi măng
-  modelMatrix.setTranslate(0.0, -0.2, 0.0);
-  modelMatrix.scale(5.0, 0.2, 5.0); // Rộng 10x10
-  // Nếu chưa load ảnh cỏ, dùng màu xám đậm
-  drawObject(
-    g_buffers.cube,
-    null,
-    [0.4, 0.4, 0.4, 1.0],
-    modelMatrix,
-    viewProjMatrix
-  );
+  
+  // === NỀN CỎ (GROUND) ===
+modelMatrix.setIdentity();
+modelMatrix.setTranslate(0.0, -0.5, 0.0);
+modelMatrix.scale(20.0, 0.01, 20.0);
+drawObject(
+  g_buffers.cube,
+  g_textures.grass,
+  null,
+  modelMatrix,
+  viewProjMatrix
+);
+
+
+
+
+
+
+
 
   // --- PHẦN NHÀ CHÍNH (Main Block) ---
   // Khối dài nằm ngang
   modelMatrix.setTranslate(-1.0, 1.0, -1.0); // Dịch lùi lại và sang trái một chút
-  modelMatrix.scale(3.0, 1.2, 1.5); // Dài 6, Cao 2.4, Rộng 3
+  modelMatrix.scale(3.5, 1.2, 1.5); // Dài 6, Cao 2.4, Rộng 3
   drawObject(
     g_buffers.cube,
     g_textures.wall,
@@ -155,11 +190,14 @@ function drawScene(canvas) {
     viewProjMatrix
   );
 
-  // Mái nhà chính
-  modelMatrix.setTranslate(-1.0, 2.2, -1.0); // Đặt trên nóc khối chính (y=1.0 + 1.2)
-  modelMatrix.scale(3.2, 1.0, 1.5); // Mái dài hơn thân một chút để có mái hiên
-  // Xoay mái 90 độ để sống mái chạy dọc theo chiều dài nhà
+  // MÁI NHÀ CHÍNH
+
+  modelMatrix.setIdentity();
+  modelMatrix.setTranslate(-1.0, 3.2, -1.0);
+  modelMatrix.rotate(-90, 0, 1, 0);
   modelMatrix.rotate(90, 0, 1, 0);
+  modelMatrix.scale(3.5, 1.0, 1.6);
+
   drawObject(
     g_buffers.roof,
     g_textures.roof,
@@ -167,6 +205,8 @@ function drawScene(canvas) {
     modelMatrix,
     viewProjMatrix
   );
+
+
 
   // --- PHẦN NHÀ PHỤ (Extension Block - Tạo hình chữ L) ---
   // Khối ngắn nhô ra phía trước (vuông góc với khối chính)
@@ -180,10 +220,19 @@ function drawScene(canvas) {
     viewProjMatrix
   );
 
-  // Mái nhà phụ
-  modelMatrix.setTranslate(1.0, 2.2, 1.5);
-  modelMatrix.scale(1.5, 1.0, 2.2); // Dài hơn chút để che hiên
-  // Mái này KHÔNG xoay 90 độ, để nó vuông góc với mái chính -> Tạo giao nhau chữ L
+  /// === MÁI NHÀ PHỤ  ===
+  modelMatrix.setIdentity();
+
+  modelMatrix.setTranslate(1.0, 3.5, 1.5);
+
+  modelMatrix.rotate(90, 0, 1, 0);
+
+
+  modelMatrix.rotate(-90, 0, 1, 0);
+
+
+  modelMatrix.scale(1.5, 1.3, 2.0);
+
   drawObject(
     g_buffers.roof,
     g_textures.roof,
@@ -192,9 +241,13 @@ function drawScene(canvas) {
     viewProjMatrix
   );
 
+
+
+
   // --- ỐNG KHÓI (Chimney) ---
   // Gắn trên mái chính
-  modelMatrix.setTranslate(-2.0, 2.5, -1.0);
+  modelMatrix.setTranslate(-2.0, 2.9, -1.0);
+
   modelMatrix.scale(0.3, 1.2, 0.3);
   drawObject(
     g_buffers.cube,
@@ -235,7 +288,8 @@ function setupEnvironment() {
   lightDir.normalize();
   gl.uniform3fv(program.u_LightDirection, lightDir.elements);
   gl.uniform3f(program.u_LightColor, 1.0, 1.0, 1.0);
-  gl.uniform3f(program.u_AmbientLight, 0.5, 0.5, 0.5);
+  gl.uniform3f(program.u_AmbientLight, 0.3, 0.3, 0.3);
+
 
   if (g_fogEnabled) {
     gl.uniform3f(program.u_FogColor, 0.6, 0.8, 0.9);
@@ -409,6 +463,8 @@ function initTextures(gl) {
   };
   load("wall.jpg", "wall");
   load("roof.jpg", "roof");
+  load("grass.jpg", "grass");
+
 }
 
 function createBuffer(gl, vertices, texCoords, normals, indices) {
