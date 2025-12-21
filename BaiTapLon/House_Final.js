@@ -71,6 +71,8 @@ var g_doorOpen = false;   // cửa đóng / mở
 var g_isNight = false;   // ngày / đêm
 var g_doorAngle = 0;     // góc quay cửa
 
+var total = 2;    // số texture thật của bạn
+var loaded = 0;
 
 function main() {
   var canvas = document.getElementById("webgl");
@@ -128,6 +130,19 @@ canvas.onmousemove = function (ev) {
 };
 
 }
+
+function updateStatus() {
+  loaded++;
+  console.log("Texture loaded:", loaded);
+
+  if (loaded === total) {
+    var status = document.getElementById("status");
+    if (status) {
+      status.innerText = "Trạng thái: Sẵn sàng";
+    }
+  }
+}
+
 
 function handleKeyDown(ev) {
   var step = 0.5;
@@ -482,6 +497,8 @@ function initCubeBuffer(gl) {
   return createBuffer(gl, v, t, n, i);
 }
 
+
+
 function initTextures(gl) {
   var load = function (path, key) {
     var image = new Image();
@@ -494,6 +511,7 @@ function initTextures(gl) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
       g_textures[key] = tex;
+      updateStatus(); 
     };
     image.src = "resources/" + path;
   };
